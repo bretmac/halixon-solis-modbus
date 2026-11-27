@@ -66,7 +66,7 @@ Once the HAL-100 is on your network, browse to its IP address and log in with th
 <p align="center">
   <img src="screenshots/login.png" alt="Login page" width="45%">
   &nbsp;
-  <img src="screenshots/panel-status.png" alt="Status panel showing serial number, firmware version, partitions, uptime, IP address and Wi-Fi signal" width="45%">
+  <img src="screenshots/panel-status.png" alt="Status panel showing serial number, firmware and ESP-IDF versions, partitions, uptime, IP address, Wi-Fi signal, device time, and free internal RAM and PSRAM" width="45%">
 </p>
 
 Everything that used to be hard-coded can now be set from the browser:
