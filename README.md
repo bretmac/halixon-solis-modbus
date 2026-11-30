@@ -57,19 +57,23 @@ The setup page asks for:
 
 Save, and the device restarts and joins your network.  To get back to the setup page later, for example after changing your Wi-Fi password or forgetting the administrator password, press the boot button within 10 seconds of powering the device on.  Your other settings are kept.
 
-To start again from scratch, use "Restore factory defaults" on the setup page or on the settings page.  It erases every setting and the administrator password, and the device returns to first-boot setup.
+To start again from scratch, use "Restore factory defaults" on the setup page or on the Device tab.  It erases every setting and the administrator password, and the device returns to first-boot setup.
 
 ## The web interface
 
-Once the HAL-100 is on your network, browse to its IP address and log in with the administrator password.  The settings page works on phones and on desktop browsers.
+Once the HAL-100 is on your network, browse to its IP address and log in with the administrator password.  The page works on phones and on desktop browsers, and has three tabs:
+
+- **Status**: how the device is doing, including the reason for the last restart, the Wi-Fi signal and drop-outs, whether MQTT is connected, the device time and the last time sync, and free memory.
+- **Settings**: everything you can configure (see the table below).
+- **Device**: the device log, log levels, a Restart button, changing the administrator password and restoring factory defaults.
 
 <p align="center">
   <img src="screenshots/login.png" alt="Login page" width="45%">
   &nbsp;
-  <img src="screenshots/panel-status.png" alt="Status panel showing serial number, firmware and ESP-IDF versions, partitions, uptime, IP address, Wi-Fi signal, device time, and free internal RAM and PSRAM" width="45%">
+  <img src="screenshots/panel-status.png" alt="Status panel showing serial number, firmware and ESP-IDF versions, partitions, last restart, uptime, IP address, Wi-Fi network, signal, channel and drop-outs, MQTT connection, device time, last time sync, free internal RAM with the lowest since start-up, free PSRAM and the log buffer" width="45%">
 </p>
 
-Everything that used to be hard-coded can now be set from the browser:
+Everything that used to be hard-coded can now be set from the browser, on the Settings tab:
 
 Panel | What you can set
 ---|---
@@ -78,18 +82,27 @@ IP address | Host name, DHCP or a fixed IP address, subnet mask, gateway and DNS
 Data logger serial port | Baud rate, parity and stop bits for the RS485 bus to your Solis data logger
 Inverter serial port | Baud rate, parity and stop bits for the RS485 bus to the inverter
 MQTT | Broker address (`mqtt://` or `mqtts://`), user name, password, an optional CA certificate for `mqtts://`, quality of service and retain, plus the topics for the data logger capture and the diagnostics output
-Time | Time server, time zone, and whether the HAL-100 keeps the inverter clock correct
+Time | Time server, time zone (pick from a list of common zones, or type any POSIX time zone string), and whether the HAL-100 keeps the inverter clock correct
 Inverter polling | How often the inverter is read, and the MQTT topic for the readings
 Modbus filter | Which inverter (Modbus server id) the data logger may talk to
+The Device tab holds:
+
+Panel | What it does
+---|---
+Log | The recent device log, following new lines as they arrive
+Log levels | How much each part of the firmware logs.  Kept after a restart.  Useful when diagnosing a problem.
+Restart | Restarts the device without changing any setting
 Change administrator password | A new administrator password (the current one is needed)
 Restore factory defaults | Erase every setting and return to first-boot setup.  You must type `RESET` and enter the administrator password first.
 
 To use MQTT over TLS, give the broker address as `mqtts://host:8883`.  For a public broker with a certificate from a well-known authority, that is all: the HAL-100 checks it against a built-in list of trusted root certificates.  For your own broker (for example Mosquitto with a certificate you made yourself), also paste the PEM text of the CA certificate that signed it (the part from `-----BEGIN CERTIFICATE-----` to `-----END CERTIFICATE-----`) into the MQTT panel.  If your broker certificate is for an IP address, use that address in the broker field.
 
+The HAL-100 also publishes `online` to `<diagnostics topic>/status` when it connects to the broker (for example `/halixon/diagnostics/status`), and the broker publishes `offline` there if the device drops off.  Both are retained.  In Home Assistant, use this as the availability topic for the HAL-100's sensors.
+
 Saved passwords are never shown again; the page only says whether one is set.  Saving restarts the device so every change takes effect.  After five wrong passwords in a row, logins are refused for a while.  You are logged out automatically after 15 minutes without use, and a login lasts 8 hours at most, however busy it is.  Up to four logins can be active at once.
 
 <details>
-<summary>All the settings panels</summary>
+<summary>All the panels</summary>
 
 <p align="center">
   <img src="screenshots/panel-wifi-network.png" alt="Wi-Fi network panel" width="45%">
@@ -112,6 +125,14 @@ Saved passwords are never shown again; the page only says whether one is set.  S
   <img src="screenshots/panel-modbus-filter.png" alt="Modbus filter panel" width="45%">
 </p>
 <p align="center">
+  <img src="screenshots/panel-log.png" alt="Log panel on the Device tab, with the Follow and Refresh controls" width="45%">
+  &nbsp;
+  <img src="screenshots/panel-log-levels.png" alt="Log levels panel on the Device tab, with a level for each part of the firmware" width="45%">
+</p>
+<p align="center">
+  <img src="screenshots/panel-restart.png" alt="Restart panel on the Device tab" width="45%">
+</p>
+<p align="center">
   <img src="screenshots/panel-change-password.png" alt="Change administrator password panel" width="45%">
   &nbsp;
   <img src="screenshots/panel-restore-factory-defaults.png" alt="Restore factory defaults panel, with the button disabled until RESET is typed" width="45%">
@@ -123,16 +144,24 @@ Saved passwords are never shown again; the page only says whether one is set.  S
 <summary>The whole page on a desktop browser and on a phone</summary>
 
 <p align="center">
-  <img src="screenshots/settings-desktop.png" alt="The full settings page on a desktop browser" width="62%">
+  <img src="screenshots/status-desktop.png" alt="The Status tab on a desktop browser" width="62%">
+</p>
+<p align="center">
+  <img src="screenshots/settings-desktop.png" alt="The Settings tab on a desktop browser" width="62%">
   &nbsp;
-  <img src="screenshots/settings-phone.png" alt="The full settings page on a phone" width="30%">
+  <img src="screenshots/settings-phone.png" alt="The Settings tab on a phone" width="30%">
+</p>
+<p align="center">
+  <img src="screenshots/device-desktop.png" alt="The Device tab on a desktop browser" width="62%">
+  &nbsp;
+  <img src="screenshots/device-phone.png" alt="The Device tab on a phone" width="30%">
 </p>
 
 </details>
 
 ## Features and Roadmap
 
-The current firmware is version 0.0.4, built with ESP-IDF v6.1.1.
+The current firmware is version 0.0.5, built with ESP-IDF v6.1.1.
 
 
 Feature|Description|Status
@@ -140,7 +169,7 @@ Feature|Description|Status
 ESP-IDF Framework Upgrade|The firmware is built with ESP-IDF v6.1.1 (released 16 November 2026), the latest stable version, up from v5.1.2 which was past its support period.  It brings current security fixes and the newer cryptography interface that the planned device identity and encrypted updates will use.|Complete.  The MQTT client and JSON library are now separately installed components, the administrator password is hashed through the new cryptography interface (passwords stored by the earlier firmware still work), and the serial driver and compiler changes are done.  The unit tests pass on the new version, and it has run on a live installation with a real inverter for over a week with no problems.<br><br>TLS 1.3 is enabled alongside TLS 1.2 and works (see Secure MQTT).<br><br>Required for V1.0
 Configuration|A small, responsive web page built into the device, used from a phone or PC.  Log in with the administrator password to change any setting (see [The web interface](#the-web-interface)).  Plain HTML, CSS and JavaScript with no external dependencies.|Implemented and tested on a development board: login, saving settings, a fixed IP address, changing the password, the lockout after failed logins, the automatic logout after 15 minutes without use, and the 8 hour maximum login length (tested over a full 8 hours with a login that was in constant use).<br><br>Required for V1.0
 Initial Setup|On first boot, or when the boot button is pressed within 10 seconds of startup, the device starts its own Wi-Fi access point.  Connect with your phone or PC to enter the Wi-Fi details, a fixed IP address if you want one, and the administrator password.|Implemented and tested on a development board, including the boot button on an already configured device.<br><br>The serial number and setup key are still test values until factory programming is in place.<br><br>Required for V1.0
-Restore Factory Defaults|A button on the setup page and on the settings page that erases all settings and returns the device to first-boot setup.  The button only works once `RESET` has been typed, and the settings page also asks for the administrator password.|Implemented and tested on a development board.<br><br>Required for V1.0
+Restore Factory Defaults|A button on the setup page and on the Device tab that erases all settings and returns the device to first-boot setup.  The button only works once `RESET` has been typed, and the settings page also asks for the administrator password.|Implemented and tested on a development board.<br><br>Required for V1.0
 Modbus Client Interface|This interface allows a client to connect, via the Modbus Switch (see below), to send requests to the inverter.|Complete.<br><br>Baud rate, parity and stop bits are now configurable.
 Modbus Server Interface|This interface connects to the inverter(s) to allow requests from the device itself, or from the Client Interface, to send requests to the inverter.|Complete.<br><br>Baud rate, parity and stop bits are now configurable.
 Modbus Switch|The modbus switch allows multiple clients to access the server-side modbus.  This allows, for example, an S3 Wi-Fi stick to access the inverter and also the internal firmware to access the inverter.|Completed
